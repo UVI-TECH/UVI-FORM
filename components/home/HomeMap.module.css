@@ -1,0 +1,66 @@
+
+
+.Main {
+  margin: 0 auto;
+  font-family: 'Inter';
+  display: grid;
+  /* background-color: #e46363; */
+  height: 100%;
+  padding: 35px;
+
+
+  h2{
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-titulo);
+    text-align: center;
+  }
+
+  form{
+    display: grid;
+    gap: 10px;
+
+    label{
+      font-size: 0.8rem;
+      color: var(--color-texto);
+      text-align: left;
+      width: 100%;
+      padding-left: 10px;
+      
+    }
+
+    input,select{
+      padding: 10px;
+      border-radius: 10px;
+      border: 2px white solid;
+      background-color: var(--color-input);
+      font-size: 1rem;
+      font-weight: 400;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    
+
+    button{
+      padding: 10px;
+      border-radius: 15px;
+      border: none;
+      background-color: var(--color-boton);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--color-texto);
+      cursor: pointer;
+      width: 90%;
+      margin: 0 auto;
+      margin-top: 40px;
+    }
+  }
+  
+      p{
+        font-size: 0.8rem;
+        color: var(--color-texto);
+        text-align: center;
+        width: 100%;
+        padding: 0px;
+      }
+}

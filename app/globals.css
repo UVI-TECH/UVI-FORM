@@ -1,26 +1,25 @@
-@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import "normalize.css";
+@import "./styles/font.css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-bg: #081828;
+  --color-titulo: #ffffff;
+  --color-texto: #94A3B8;
+  --color-boton: #003c28;
+  --color-input: #001328;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*{
+  transition: all 0.3s ease-in-out;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  display: grid;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  background-color: var(--color-bg);
+  height: 100dvh;
+  width: 100dvw;
 }
