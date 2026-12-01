@@ -1,9 +1,13 @@
 @import "tailwindcss";
 
+
+* {
+transition:all 0.5s ease-in-out;
+}
+
 /* Design tokens: each --color-* generates utilities (bg-bg, text-titulo, bg-boton...). */
 @theme {
   --color-bg: #081828;
-  --color-frame: #31575b;
   --color-titulo: #ffffff;
   --color-texto: #94a3b8;
   --color-boton: #0c3036;

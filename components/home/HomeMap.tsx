@@ -6,15 +6,14 @@ const roles = [
 ] as const;
 
 const fieldClass =
-  "h-12 w-full rounded-xl border border-white/65 bg-input text-sm text-titulo placeholder:text-titulo/75 transition-all focus-visible:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20";
+  "h-12 w-full rounded-xl border border-white/65 bg-input text-sm text-titulo placeholder:text-titulo/75 transition-all focus-visible:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 sm:h-[52px]";
 
 export default function HomeMap() {
   return (
-    <main className="min-h-svh bg-frame pl-6 pr-3 pt-2 pb-4 sm:pl-0 sm:pr-0 sm:pt-0 sm:pb-0 flex flex-col">
-        {/* Contenedor principal oscuro */}
-        <section className="flex flex-1 flex-col justify-center bg-bg px-6 py-12 sm:px-8">
-          <div className="mx-auto w-full max-w-[330px]">
-            <h1 className="mb-8 text-center text-[22px] font-bold tracking-tight text-titulo sm:text-2xl">
+    <main className="flex min-h-svh items-center justify-center bg-bg px-6 py-12">
+      <section className="w-full max-w-[330px] sm:max-w-[440px]">
+        <div className="mx-auto w-full">
+            <h1 className="mb-8 text-center text-[22px] font-bold tracking-tight text-titulo sm:text-[26px]">
               Tu espacio digital
             </h1>
 
@@ -159,7 +158,7 @@ export default function HomeMap() {
               {/* Botón Empezar */}
               <button
                 type="submit"
-                className="mx-auto mt-16 flex h-12 w-[88%] cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/25 bg-boton text-sm font-semibold text-titulo transition-colors hover:bg-boton/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="mx-auto mt-16 flex h-12 w-[88%] cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/25 bg-boton text-sm font-semibold text-titulo transition-colors hover:bg-boton/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:mt-[72px] sm:h-[52px]"
               >
                 Empezar
                 <svg
@@ -180,12 +179,12 @@ export default function HomeMap() {
             </form>
 
             {/* Nota legal inferior */}
-            <p className="mx-auto mt-4 max-w-[275px] text-center text-[11px] leading-[1.45] text-texto">
+            <p className="mx-auto mt-4 max-w-[275px] text-center text-[11px] leading-[1.45] text-texto sm:max-w-[340px] sm:text-xs">
               Al continuar, aceptas que la información se almacene de forma
               cifrada en la memoria de tu terminal.
             </p>
-          </div>
-        </section>
+        </div>
+      </section>
     </main>
   );
 }
