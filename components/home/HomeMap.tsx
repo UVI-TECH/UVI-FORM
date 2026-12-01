@@ -5,33 +5,16 @@ const roles = [
   { value: "egresado", label: "Egresado" },
 ] as const;
 
-<<<<<<< HEAD
-const HomeMap = () => {
-=======
 const fieldClass =
   "mb-2.5 rounded-[10px] border-2 border-white bg-input p-2.5 text-base text-titulo placeholder:text-texto/70 transition-colors focus-visible:border-texto focus-visible:outline-none";
 const labelClass = "w-full pl-2.5 text-left text-[0.8rem]";
 
 export default function HomeMap() {
->>>>>>> c5da9a3ba9d0a25ed6c69bcdc0309457b10bfda9
   return (
     <main className="w-full max-w-md">
       <section className="mx-auto grid h-full gap-4 p-[35px]">
         <h1 className="text-center text-2xl font-semibold text-titulo">Tu espacio digital</h1>
 
-<<<<<<< HEAD
-      <option value="">Selecciona tu rol</option>
-      <option value="cat">
-        <span className="icon" aria-hidden="true">🐱</span>
-        <span className="option-label">Cat</span>
-      </option>
-      <option value="dog">
-        <span className="icon" aria-hidden="true">🐶</span>
-        <span className="option-label">Dog</span>
-      </option>
-    </select>
-        <button>Empezar</button>
-=======
         <form className="grid gap-2.5">
           <label htmlFor="document-id" className={labelClass}>
             ID/Cédula
@@ -48,7 +31,6 @@ export default function HomeMap() {
             required
             className={fieldClass}
           />
->>>>>>> c5da9a3ba9d0a25ed6c69bcdc0309457b10bfda9
 
           <label htmlFor="university-role" className={labelClass}>
             Rol Universitario
