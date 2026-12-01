@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "next": "16.4.6",
-    "normalize.css": "^8.0.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
@@ -23,5 +22,6 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
-  }
+  },
+  "packageManager": "pnpm@12.16.1"
 }
