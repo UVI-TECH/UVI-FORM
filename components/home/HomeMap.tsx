@@ -1,7 +1,6 @@
 import React from "react";
 import "./HomeMap.module.css";
 
-
 const HomeMap = () => {
   return (
     <main>
@@ -22,7 +21,6 @@ const HomeMap = () => {
         <span className="icon" aria-hidden="true">🐶</span>
         <span className="option-label">Dog</span>
       </option>
-    
     </select>
         <button>Empezar</button>
 
