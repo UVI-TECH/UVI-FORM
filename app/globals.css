@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
+/* Design tokens: each --color-* generates utilities (bg-bg, text-titulo, bg-boton...). */
 @theme {
-  --font-sans: var(--font-inter), sans-serif;
-  --color-frame: #274448;
-  --color-bg: #0c1724;
-  --color-input: #0c1724;
-  --color-boton: #162e33;
-  --color-titulo: #f3f6f8;
-  --color-texto: #8e9ba6;
-  --color-icono: #c4d0d6;
+  --color-bg: #081828;
+  --color-frame: #31575b;
+  --color-titulo: #ffffff;
+  --color-texto: #94a3b8;
+  --color-boton: #0c3036;
+  --color-input: #001328;
+  --color-icono: #d8f3e7;
 }
