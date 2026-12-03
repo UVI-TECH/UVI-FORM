@@ -17,6 +17,23 @@
   --color-lente: #a64cdb;
   --color-menta: #a6f1d2;
   --color-menta-ink: #0c3429;
+  --color-borde: #334155;
+  --color-error: #fca5a5;
+  --color-cara-1: #a394e7;
+  --color-cara-2: #699de1;
+  --color-cara-3: #61b8d5;
+  --color-cara-4: #97dbd8;
+  --color-cara-5: #58af81;
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-titulo antialiased;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 .scrollbar-hidden {
