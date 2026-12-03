@@ -1,10 +1,5 @@
 @import "tailwindcss";
 
-
-* {
-transition:all 0.5s ease-in-out;
-}
-
 /* Design tokens: each --color-* generates utilities (bg-bg, text-titulo, bg-boton...). */
 @theme {
   --color-bg: #081828;
@@ -13,4 +8,22 @@ transition:all 0.5s ease-in-out;
   --color-boton: #0c3036;
   --color-input: #001328;
   --color-icono: #d8f3e7;
+  --color-panel: #1b2b40;
+  --color-naranja: #f3690d;
+  --color-naranja-claro: #ffd29b;
+  --color-verde: #35c99b;
+  --color-marca: #24577c;
+  --color-camara: #26172f;
+  --color-lente: #a64cdb;
+  --color-menta: #a6f1d2;
+  --color-menta-ink: #0c3429;
+}
+
+.scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
 }
