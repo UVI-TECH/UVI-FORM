@@ -191,10 +191,10 @@ export async function registrarCierre(input: CierreInput): Promise<{ status: "ok
   ) {
     return { status: "invalid" };
   }
-  const url = input.modalidad === "presencial" ? process.env.PA_CIERRE_PRESENCIAL_URL : process.env.PA_CIERRE_UVILIVE_URL;
+  // Un solo flujo ("UVI - Cerrar Turno") para ambas modalidades: la modalidad va en la fila.
   const result = await callFlow<{ ok?: unknown }>(
-    url,
-    { ...timestamp(), integrante, sala, salonesVisitados: input.salonesVisitados, personasAtendidas: input.personasAtendidas },
+    process.env.PA_CIERRE_URL,
+    { ...timestamp(), modalidad: input.modalidad, integrante, sala, salonesVisitados: input.salonesVisitados, personasAtendidas: input.personasAtendidas },
     () => ({ ok: true }),
   );
   return result.ok && result.data.ok === true ? { status: "ok" } : { status: "error" };
