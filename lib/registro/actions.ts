@@ -1,6 +1,7 @@
 "use server";
 
 import { timingSafeEqual } from "node:crypto";
+import { checkBotId } from "botid/server";
 import {
   getForm,
   isCampus,
@@ -20,11 +21,26 @@ import {
  * - Las URL de los flujos son secretas (llevan firma): solo viven en variables de entorno del servidor.
  * - Sin variables configuradas, todo funciona en modo demo con respuestas simuladas.
  *
- * TODO antes de producción: limitar intentos por IP y añadir captcha (Turnstile) en validarDocumento,
- * porque responder "encontrado" permite enumerar documentos.
+ * Antibots: Vercel BotID en cada acción (esHumano). El límite de intentos por IP se configura como
+ * regla del firewall de Vercel (ver docs/despliegue-vercel.md), porque en serverless no hay memoria compartida.
  */
 
 const TIMEOUT_MS = 10_000;
+
+/**
+ * Vercel BotID. Fuera de Vercel (desarrollo, `pnpm start` local) no hay BotID y se deja pasar.
+ * En Vercel, si la verificación falla se bloquea (fail-closed): mejor un error visible que abrir la puerta.
+ */
+async function esHumano() {
+  if (!process.env.VERCEL) return true;
+  try {
+    const { isBot, isVerifiedBot } = await checkBotId();
+    return !isBot || isVerifiedBot;
+  } catch (error) {
+    console.error("[botid] verificación fallida", error);
+    return false;
+  }
+}
 
 type FlowResult<T> = { ok: true; data: T } | { ok: false };
 
@@ -68,6 +84,7 @@ export async function validarDocumento(input: { rol: unknown; documento: unknown
   if (!isRole(input.rol) || !isDocument(input.documento) || input.consentimiento !== true) {
     return { status: "invalid" };
   }
+  if (!(await esHumano())) return { status: "error" };
   // Administrativos no están en Smart Campus: van directo a la ruta de datos básicos.
   if (input.rol === "administrativo") return { status: "ok", encontrado: false };
 
@@ -97,6 +114,7 @@ export type RegistroInput = {
 export type RegistroResult = { status: "ok"; idRegistro: string } | { status: "invalid" } | { status: "error" };
 
 export async function registrar(input: RegistroInput): Promise<RegistroResult> {
+  if (!(await esHumano())) return { status: "error" };
   const form = getForm(clean(input.formulario, 60));
   if (
     !form ||
@@ -163,7 +181,7 @@ function pinValido(pin: unknown) {
 }
 
 export async function verificarPin(pin: unknown): Promise<{ status: "ok" | "denied" }> {
-  // TODO antes de producción: limitar intentos (p. ej. 5 por IP cada 15 min).
+  if (!(await esHumano())) return { status: "denied" };
   await new Promise((resolve) => setTimeout(resolve, 400));
   return { status: pinValido(pin) ? "ok" : "denied" };
 }
@@ -178,6 +196,7 @@ export type CierreInput = {
 };
 
 export async function registrarCierre(input: CierreInput): Promise<{ status: "ok" | "denied" | "invalid" | "error" }> {
+  if (!(await esHumano())) return { status: "denied" };
   if (!pinValido(input.pin)) return { status: "denied" };
   const integrante = (integrantes as readonly string[]).includes(input.integrante) ? input.integrante : "";
   const sala = (salas as readonly string[]).includes(input.sala) ? input.sala : "";
@@ -191,10 +210,10 @@ export async function registrarCierre(input: CierreInput): Promise<{ status: "ok
   ) {
     return { status: "invalid" };
   }
-  const url = input.modalidad === "presencial" ? process.env.PA_CIERRE_PRESENCIAL_URL : process.env.PA_CIERRE_UVILIVE_URL;
+  // Un solo flujo ("UVI - Cerrar Turno") para ambas modalidades: la modalidad va en la fila.
   const result = await callFlow<{ ok?: unknown }>(
-    url,
-    { ...timestamp(), integrante, sala, salonesVisitados: input.salonesVisitados, personasAtendidas: input.personasAtendidas },
+    process.env.PA_CIERRE_URL,
+    { ...timestamp(), modalidad: input.modalidad, integrante, sala, salonesVisitados: input.salonesVisitados, personasAtendidas: input.personasAtendidas },
     () => ({ ok: true }),
   );
   return result.ok && result.data.ok === true ? { status: "ok" } : { status: "error" };
