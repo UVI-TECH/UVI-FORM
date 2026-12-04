@@ -1,5 +1,5 @@
-import HomeMap from "@/components/home/HomeMap";
+import RegistrationFlow from "@/components/registro/RegistrationFlow";
 
 export default function Page() {
-  return <HomeMap />;
+  return <RegistrationFlow />;
 }

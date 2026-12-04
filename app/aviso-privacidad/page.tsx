@@ -1,27 +1,28 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Aviso de privacidad | UVI FORMS" };
 
 export default function PrivacyNoticePage() {
   return (
     <main className="flex min-h-svh items-center justify-center bg-bg px-5 py-10 text-titulo">
       <article className="w-full max-w-xl rounded-3xl border border-white/10 bg-panel p-6 sm:p-8">
-        <p className="text-sm font-semibold text-menta">Modo demostración</p>
+        <p className="text-sm font-semibold text-menta">Versión de prueba</p>
         <h1 className="mt-2 text-2xl font-bold">Aviso de privacidad</h1>
         <div className="mt-5 space-y-4 text-sm leading-6 text-texto">
           <p>
-            Esta versión no consulta SmartCampus, no transmite la cédula y no guarda los datos ingresados.
-            La validación y las pantallas son solo una demostración visual.
+            Usamos tu rol y tu número de documento solo para validar que perteneces a la UNIAJC y para
+            registrar la atención que recibiste. En pantalla nunca mostramos tus datos personales.
           </p>
           <p>
-            No ingreses información personal real. Antes de habilitar el servicio real, esta página debe
-            enlazarse a la política oficial y configurarse una conexión segura con el sistema institucional.
+            Si permites la ubicación, la usamos únicamente en tu navegador para elegir la sede más cercana. No
+            enviamos ni guardamos tu ubicación; solo se registra el nombre de la sede.
+          </p>
+          <p>
+            Esta versión aún no está conectada a los sistemas institucionales. Antes de habilitar el servicio
+            real, este texto se reemplazará por la política oficial de tratamiento de datos (Ley 1581 de 2012).
           </p>
         </div>
-        <Link
-          href="/"
-          className="mt-7 inline-flex rounded-xl bg-menta px-5 py-3 text-sm font-bold text-menta-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-menta"
-        >
-          Volver al inicio
-        </Link>
+        <p className="mt-7 text-xs text-texto">Puedes cerrar esta pestaña para volver a tu registro.</p>
       </article>
     </main>
   );
