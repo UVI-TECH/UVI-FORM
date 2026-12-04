@@ -7,6 +7,8 @@ import {
   isDocument,
   isEmail,
   isRole,
+  integrantes,
+  salas,
   type CampusId,
   type Role,
 } from "./catalog";
@@ -177,8 +179,8 @@ export type CierreInput = {
 
 export async function registrarCierre(input: CierreInput): Promise<{ status: "ok" | "denied" | "invalid" | "error" }> {
   if (!pinValido(input.pin)) return { status: "denied" };
-  const integrante = clean(input.integrante, 80);
-  const sala = clean(input.sala, 80);
+  const integrante = (integrantes as readonly string[]).includes(input.integrante) ? input.integrante : "";
+  const sala = (salas as readonly string[]).includes(input.sala) ? input.sala : "";
   const enteroValido = (value: unknown) => Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 999;
   if (
     !["presencial", "uvilive"].includes(input.modalidad) ||

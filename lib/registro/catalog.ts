@@ -78,3 +78,12 @@ export const isEmail = (value: unknown): value is string =>
   typeof value === "string" && value.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 export const isCampus = (value: unknown): value is CampusId =>
   typeof value === "string" && campusOptions.some((campus) => campus.id === value);
+
+// ---------- Cierre de turno (equipo) ----------
+// TODO: reemplazar por la lista real del equipo y las salas (o leerlas de un flujo de Power Automate).
+export const integrantes = ["Integrante 1", "Integrante 2", "Integrante 3"] as const;
+export const salas = ["Sala UVI Norte", "Sala UVI Sur", "Estación UVI"] as const;
+export const modalidadesCierre = [
+  { value: "presencial", label: "Presencial", icon: "saloneo" },
+  { value: "uvilive", label: "UVI Live", icon: "live" },
+] as const satisfies readonly { value: string; label: string; icon: IconName }[];
