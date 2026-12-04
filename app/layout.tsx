@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -10,10 +10,12 @@ const inter = localFont({
 export const metadata: Metadata = {
   title: "UVI | FORMS",
   description: "Plataforma UViform",
-  icons: {
-    icon: "/LogoUViform.svg",
-    apple: "/LogoUViform.svg",
-  },
+  // Íconos: app/favicon.ico, app/icon.png y app/apple-icon.png (convención de archivos de Next).
+};
+
+export const viewport: Viewport = {
+  themeColor: "#081828",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
