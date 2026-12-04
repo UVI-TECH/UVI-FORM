@@ -6,6 +6,8 @@ export type Step = "identificacion" | "datos" | "tipo" | `q:${number}` | "satisf
 export type FlowState = {
   /** Pila de pasos; el último es el actual. Su largo se refleja en ?paso= (nunca datos personales). */
   history: Step[];
+  /** Dirección del último cambio de paso: 1 avanza, -1 retrocede (anima la entrada). */
+  direction: 1 | -1;
   sede: CampusId | null;
   rol: Role | null;
   documento: string;
@@ -27,6 +29,7 @@ export type FlowAction =
 
 export const initialState: FlowState = {
   history: ["identificacion"],
+  direction: 1,
   sede: null,
   rol: null,
   documento: "",
@@ -41,9 +44,9 @@ export const initialState: FlowState = {
 export function reducer(state: FlowState, action: FlowAction): FlowState {
   switch (action.type) {
     case "push":
-      return { ...state, history: [...state.history, action.step] };
+      return { ...state, direction: 1, history: [...state.history, action.step] };
     case "truncate":
-      return { ...state, history: state.history.slice(0, Math.max(1, action.length)) };
+      return { ...state, direction: -1, history: state.history.slice(0, Math.max(1, action.length)) };
     case "finish":
       // Al terminar se borran los datos personales de la memoria; solo queda la sede.
       return { ...initialState, sede: state.sede, history: ["listo"], idRegistro: action.idRegistro };

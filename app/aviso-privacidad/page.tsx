@@ -4,8 +4,9 @@ export const metadata: Metadata = { title: "Aviso de privacidad | UVI FORMS" };
 
 export default function PrivacyNoticePage() {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-bg px-5 py-10 text-titulo">
-      <article className="w-full max-w-xl rounded-3xl border border-white/10 bg-panel p-6 sm:p-8">
+    <main className="relative flex min-h-dvh items-center justify-center px-5 py-10 text-titulo">
+      <div aria-hidden="true" className="app-backdrop" />
+      <article className="relative z-10 w-full max-w-xl rounded-[28px] border border-white/[0.07] bg-card p-6 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] sm:p-10">
         <p className="text-sm font-semibold text-menta">Versión de prueba</p>
         <h1 className="mt-2 text-2xl font-bold">Aviso de privacidad</h1>
         <div className="mt-5 space-y-4 text-sm leading-6 text-texto">

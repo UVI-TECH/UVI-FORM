@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
-/* Design tokens: each --color-* generates utilities (bg-bg, text-titulo, bg-boton...). */
+/* Design tokens: each --color-* generates utilities (bg-bg, text-titulo, bg-menta...). */
 @theme {
   --color-bg: #081828;
+  --color-card: #0b1d31;
   --color-titulo: #ffffff;
   --color-texto: #94a3b8;
   --color-boton: #0c3036;
@@ -24,16 +25,76 @@
   --color-cara-3: #61b8d5;
   --color-cara-4: #97dbd8;
   --color-cara-5: #58af81;
-}
 
-@layer base {
-  body {
-    @apply bg-bg font-sans text-titulo antialiased;
-  }
+  --ease-salida: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-bg font-sans text-titulo antialiased;
+  }
+
+  ::selection {
+    @apply bg-menta text-menta-ink;
+  }
+
+  /* Contadores: sin las flechas nativas del input numérico. */
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+/*
+ * Atmósfera: dos brillos de la paleta + grano muy sutil. Fijo, detrás de todo.
+ */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 45% at 10% -5%, rgb(36 87 124 / 0.55), transparent 70%),
+    radial-gradient(55% 40% at 105% 105%, rgb(166 241 210 / 0.1), transparent 70%),
+    var(--color-bg);
+}
+
+.app-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/*
+ * Animación de entrada: los elementos marcados empiezan ocultos y GSAP los revela.
+ * Solo con JS activo, para no dejar contenido invisible si el script no carga.
+ */
+@media (scripting: enabled) {
+  [data-gsap-reveal]:not([data-revealed]) {
+    visibility: hidden;
+  }
+}
+
+/* Scroll interno de la tarjeta: barra fina acorde al tema. */
+[data-scroll-root] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-borde) transparent;
 }
 
 .scrollbar-hidden {

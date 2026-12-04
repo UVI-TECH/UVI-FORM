@@ -1,18 +1,17 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import { ContextChip, PrimaryButton, Stepper, TextField } from "@/components/ui/Fields";
-import Icon from "@/components/ui/Icon";
+import AppShell from "@/components/ui/AppShell";
+import { ContextChip, PrimaryButton, Stepper, TextField, selectClass } from "@/components/ui/Fields";
 import OptionTile from "@/components/ui/OptionTile";
+import ResultIcon from "@/components/ui/ResultIcon";
+import { shakeInvalid } from "@/lib/motion";
 import StepView from "@/components/registro/StepView";
 import { registrarCierre, verificarPin, type CierreInput } from "@/lib/registro/actions";
 import { integrantes, modalidadesCierre, salas } from "@/lib/registro/catalog";
 
 type Modalidad = CierreInput["modalidad"];
 type Screen = "pin" | "form" | "listo";
-
-const selectClass =
-  "h-12 w-full rounded-xl border border-texto bg-input px-4 text-base text-titulo focus-visible:border-menta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-menta/30 aria-invalid:border-2 aria-invalid:border-error";
 
 function franjaActual() {
   const hour = new Date().getHours();
@@ -40,6 +39,7 @@ export default function CierreFlow() {
     event.preventDefault();
     if (!/^\d{4,8}$/.test(pin)) {
       setErrors({ pin: "Escribe el PIN del equipo." });
+      shakeInvalid();
       return;
     }
     startTransition(async () => {
@@ -49,6 +49,7 @@ export default function CierreFlow() {
         setScreen("form");
       } else {
         setErrors({ pin: "PIN incorrecto." });
+        shakeInvalid();
       }
     });
   }
@@ -59,7 +60,7 @@ export default function CierreFlow() {
     if (!integrante) nextErrors.integrante = "Elige tu nombre.";
     if (!sala) nextErrors.sala = "Elige la sala.";
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) return shakeInvalid();
 
     startTransition(async () => {
       const result = await registrarCierre({
@@ -84,10 +85,19 @@ export default function CierreFlow() {
   }
 
   return (
-    <main className="mx-auto min-h-svh w-full max-w-md bg-bg pt-10">
+    <AppShell>
       {screen === "pin" && (
-        <StepView key="pin" title="Cierre de turno" before={<ContextChip>Equipo UVI · {modalidadLabel}</ContextChip>}>
-          <form noValidate onSubmit={handlePin} className="flex flex-col gap-6">
+        <StepView
+          key="pin"
+          title="Cierre de turno"
+          before={<ContextChip>Equipo UVI · {modalidadLabel}</ContextChip>}
+          footer={
+            <PrimaryButton form="pin-form" pending={pending} pendingLabel="Verificando…">
+              Entrar
+            </PrimaryButton>
+          }
+        >
+          <form id="pin-form" noValidate onSubmit={handlePin} className="flex flex-col gap-6 pt-4">
             <fieldset data-gsap-reveal>
               <legend className="mb-2.5 text-sm font-semibold">Turno</legend>
               <div className="grid grid-cols-2 gap-3">
@@ -120,19 +130,30 @@ export default function CierreFlow() {
                 }}
               />
             </div>
-            <div data-gsap-reveal>
-              <PrimaryButton pending={pending} pendingLabel="Verificando…">
-                Entrar
-              </PrimaryButton>
-            </div>
           </form>
         </StepView>
       )}
 
       {screen === "form" && (
-        <StepView key="form" title="Tu turno" before={<ContextChip>Hoy · {modalidadLabel} · franja {franjaActual()}</ContextChip>}>
-          <form noValidate onSubmit={handleCierre} className="flex flex-col gap-6">
-            <div data-gsap-reveal className="flex flex-col gap-1.5">
+        <StepView
+          key="form"
+          title="Tu turno"
+          before={<ContextChip>Hoy · {modalidadLabel} · franja {franjaActual()}</ContextChip>}
+          footer={
+            <div className="flex flex-col gap-2">
+              <PrimaryButton form="cierre-form" pending={pending} pendingLabel="Cerrando…">
+                Cerrar turno
+              </PrimaryButton>
+              {errors.form && (
+                <p role="alert" className="text-center text-[13px] text-error">
+                  {errors.form}
+                </p>
+              )}
+            </div>
+          }
+        >
+          <form id="cierre-form" noValidate onSubmit={handleCierre} className="flex flex-col gap-6">
+            <div data-gsap-reveal className="flex flex-col gap-2">
               <label htmlFor="integrante" className="text-sm font-semibold">
                 Integrante
               </label>
@@ -150,9 +171,9 @@ export default function CierreFlow() {
                   <option key={name}>{name}</option>
                 ))}
               </select>
-              {errors.integrante && <p className="text-xs text-error">{errors.integrante}</p>}
+              {errors.integrante && <p className="text-[13px] text-error">{errors.integrante}</p>}
             </div>
-            <div data-gsap-reveal className="flex flex-col gap-1.5">
+            <div data-gsap-reveal className="flex flex-col gap-2">
               <label htmlFor="sala" className="text-sm font-semibold">
                 Sala
               </label>
@@ -170,23 +191,13 @@ export default function CierreFlow() {
                   <option key={name}>{name}</option>
                 ))}
               </select>
-              {errors.sala && <p className="text-xs text-error">{errors.sala}</p>}
+              {errors.sala && <p className="text-[13px] text-error">{errors.sala}</p>}
             </div>
             <div data-gsap-reveal>
               <Stepper id="salones" label="Salones visitados" value={salones} onChange={setSalones} />
             </div>
             <div data-gsap-reveal>
               <Stepper id="personas" label="Personas atendidas" value={personas} onChange={setPersonas} />
-            </div>
-            <div data-gsap-reveal className="flex flex-col gap-2">
-              <PrimaryButton pending={pending} pendingLabel="Cerrando…">
-                Cerrar turno
-              </PrimaryButton>
-              {errors.form && (
-                <p role="alert" className="text-center text-xs text-error">
-                  {errors.form}
-                </p>
-              )}
             </div>
           </form>
         </StepView>
@@ -197,17 +208,13 @@ export default function CierreFlow() {
           key="listo"
           title="Turno cerrado"
           center
-          before={
-            <span className="mx-auto grid size-22 place-items-center rounded-full border-4 border-menta text-menta">
-              <Icon name="si" className="size-11" />
-            </span>
-          }
+          before={<ResultIcon tone="ok" />}
         >
           <p data-gsap-reveal className="text-texto">
             Gracias. Tu cierre quedó registrado.
           </p>
         </StepView>
       )}
-    </main>
+    </AppShell>
   );
 }

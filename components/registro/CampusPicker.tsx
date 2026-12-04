@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ContextChip } from "@/components/ui/Fields";
+import { ContextChip, selectClass } from "@/components/ui/Fields";
 import { campusOptions, type CampusId } from "@/lib/registro/catalog";
 import { findNearbyCampus } from "@/lib/uniajc-campuses";
 
@@ -72,7 +72,7 @@ export default function CampusPicker({ value, error, onChange }: CampusPickerPro
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="rounded-lg px-2 py-1.5 text-xs font-semibold text-menta underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-menta"
+          className="min-h-11 rounded-lg px-2 text-[13px] font-semibold text-menta underline decoration-menta/40 underline-offset-4 hover:decoration-menta focus-visible:outline-2 focus-visible:outline-menta"
         >
           Cambiar
         </button>
@@ -91,14 +91,15 @@ export default function CampusPicker({ value, error, onChange }: CampusPickerPro
             type="button"
             onClick={detect}
             disabled={status === "locating"}
-            className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-panel px-4 text-xs font-semibold text-menta focus-visible:outline-2 focus-visible:outline-menta disabled:cursor-wait"
+            className="inline-flex min-h-11 w-fit touch-manipulation items-center gap-2 rounded-full border border-menta/30 bg-menta/10 px-4 text-[13px] font-semibold text-menta transition-[background-color,transform] duration-200 hover:bg-menta/15 focus-visible:outline-2 focus-visible:outline-menta active:scale-[0.97] disabled:cursor-wait"
           >
+            <span aria-hidden="true" className={status === "locating" ? "size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" : "size-2 rounded-full bg-menta shadow-[0_0_0_4px] shadow-menta/20"} />
             {status === "locating" ? "Buscando tu sede…" : "Detectar mi sede"}
           </button>
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="min-h-11 rounded-lg px-2 text-xs font-semibold text-texto underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-menta"
+            className="min-h-11 rounded-lg px-2 text-[13px] font-semibold text-texto underline decoration-texto/40 underline-offset-4 hover:text-titulo focus-visible:outline-2 focus-visible:outline-menta"
           >
             Elegir sede
           </button>
@@ -118,7 +119,7 @@ export default function CampusPicker({ value, error, onChange }: CampusPickerPro
             }}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "sede-error" : undefined}
-            className="h-12 w-full rounded-xl border border-texto bg-input px-4 text-base text-titulo focus-visible:border-menta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-menta/30 aria-invalid:border-2 aria-invalid:border-error"
+            className={selectClass}
           >
             <option value="" disabled>
               Elige tu sede
@@ -132,7 +133,7 @@ export default function CampusPicker({ value, error, onChange }: CampusPickerPro
         </>
       )}
       {error && (
-        <p id="sede-error" className="text-xs text-error">
+        <p id="sede-error" className="text-[13px] text-error">
           {error}
         </p>
       )}

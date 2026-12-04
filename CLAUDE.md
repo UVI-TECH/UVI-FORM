@@ -33,7 +33,8 @@ Sin `.env.local` la app corre en **modo demo**: las acciones de servidor simulan
 
 - **Next.js 16.4 (App Router) + React 19.3 + TypeScript strict.** Las APIs difieren de versiones anteriores: consultar `node_modules/next/dist/docs/` antes de usar cualquier API de Next (ver AGENTS.md).
 - `next.config.ts` activa `cacheComponents`, `partialPrefetching` y `experimental.agentFeedback`. Con `cacheComponents`, `useSearchParams` obliga a envolver en `<Suspense>`; el flujo lee `window.location` en efectos y usa `window.history.pushState` (integrado con el router) en su lugar.
-- GSAP para animaciones de entrada (`hooks/useGsapEntrance.ts`, respeta `prefers-reduced-motion`): marcar elementos con `data-gsap-reveal`.
+- **Movimiento**: GSAP centralizado en `lib/motion.ts` (duraciones, curva y desplazamiento únicos; respeta `prefers-reduced-motion`). Cada pantalla marca sus elementos con `data-gsap-reveal` y `StepView` los revela con dirección (avanzar entra desde la derecha, retroceder desde la izquierda). Se anima solo opacidad/posición, nunca `visibility`, para que el foco pueda ir al título. Errores: `shakeInvalid()`; caritas: `pop()`; elección con pausa `motion.selectDelayMs` antes de avanzar.
+- **Layout responsive** (`components/ui/AppShell.tsx`): en celular ocupa la pantalla (`dvh`) y la acción principal va en el `footer` de `StepView`, fijo abajo (botón con `form="<id>"` fuera del `<form>`); desde `sm` es una tarjeta centrada de alto fijo (480/540/600 px según breakpoint) con scroll interno. Probar siempre en 320, 390, 768 y escritorio.
 - Alias de import: `@/*` → raíz del repo.
 
 ## Estilos: Tailwind v4

@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useReducer, useState, useTransition, type FormEvent } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState, useTransition, type FormEvent } from "react";
+import AppShell from "@/components/ui/AppShell";
 import Faces from "@/components/ui/Faces";
 import { ConsentCheckbox, PrimaryButton, TextArea, TextField } from "@/components/ui/Fields";
-import Icon from "@/components/ui/Icon";
 import OptionTile from "@/components/ui/OptionTile";
+import ResultIcon from "@/components/ui/ResultIcon";
 import StepBar from "@/components/ui/StepBar";
 import { registrar, validarDocumento } from "@/lib/registro/actions";
 import {
@@ -16,6 +17,7 @@ import {
   roles,
   type FlowQuestion,
 } from "@/lib/registro/catalog";
+import { motion, shakeInvalid } from "@/lib/motion";
 import CampusPicker from "./CampusPicker";
 import StepView from "./StepView";
 import { initialState, reducer, type Step } from "./flow-state";
@@ -27,14 +29,17 @@ export default function RegistrationFlow() {
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [preselected, setPreselected] = useState<string | null>(null);
+  /** Evita dobles toques mientras la opción elegida se muestra antes de avanzar. */
+  const advancing = useRef(false);
 
   const step = state.history[state.history.length - 1];
   const form = state.formulario ? getForm(state.formulario) : null;
+  const direction = state.direction;
 
   // ---------- Historial del navegador: el botón "atrás" del celular retrocede un paso ----------
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    // ?tipo=uvi-live preselecciona el formulario (enlaces compartidos, sin QR).
+    // ?tipo=uvi-live preselecciona el formulario (enlaces compartidos).
     // eslint-disable-next-line react-hooks/set-state-in-effect -- solo se puede leer la URL tras hidratar
     setPreselected(params.get("tipo"));
     params.delete("paso");
@@ -43,6 +48,7 @@ export default function RegistrationFlow() {
 
     const onPop = (event: PopStateEvent) => {
       const length = Number(event.state?.[HISTORY_KEY]) || 1;
+      advancing.current = false;
       dispatch({ type: "truncate", length });
       setErrors({});
     };
@@ -56,6 +62,7 @@ export default function RegistrationFlow() {
       const params = new URLSearchParams(window.location.search);
       params.set("paso", String(length));
       window.history.pushState({ [HISTORY_KEY]: length }, "", `?${params.toString()}`);
+      advancing.current = false;
       dispatch({ type: "push", step: next });
       setErrors({});
     },
@@ -63,6 +70,15 @@ export default function RegistrationFlow() {
   );
 
   const back = () => window.history.back();
+
+  /** Marca la opción, deja verla un instante y avanza. */
+  function selectThen(select: () => void, advance: () => void) {
+    if (advancing.current) return;
+    advancing.current = true;
+    select();
+    window.setTimeout(advance, motion.selectDelayMs);
+  }
+
   const clearError = (key: string) =>
     setErrors((current) => {
       if (!current[key] && !current.form) return current;
@@ -71,6 +87,11 @@ export default function RegistrationFlow() {
       delete rest.form;
       return rest;
     });
+
+  function fail(nextErrors: Record<string, string>) {
+    setErrors(nextErrors);
+    shakeInvalid();
+  }
 
   // ---------- Envío final ----------
   function submit(calificacion: number | null) {
@@ -103,18 +124,25 @@ export default function RegistrationFlow() {
     else submit(null);
   }
 
-  function chooseForm(id: string) {
+  function startForm(id: string) {
     const chosen = getForm(id);
     if (!chosen) return;
-    dispatch({ type: "patch", patch: { formulario: id, respuestas: {}, calificacion: null } });
     if (chosen.questions.length > 0) go("q:0");
     else if (chosen.withRating) go("satisfaccion");
   }
 
+  function chooseForm(id: string) {
+    dispatch({ type: "patch", patch: { formulario: id, respuestas: {}, calificacion: null } });
+  }
+
   function afterIdentity() {
     const allowed = state.rol ? formsFor(state.rol) : [];
-    if (preselected && allowed.some((option) => option.id === preselected)) chooseForm(preselected);
-    else go("tipo");
+    if (preselected && allowed.some((option) => option.id === preselected)) {
+      chooseForm(preselected);
+      startForm(preselected);
+    } else {
+      go("tipo");
+    }
   }
 
   // ---------- Paso 1: sede + rol + documento + autorización ----------
@@ -125,8 +153,8 @@ export default function RegistrationFlow() {
     if (!state.rol) nextErrors.rol = "Elige tu rol.";
     if (!isDocument(state.documento)) nextErrors.documento = "Escribe de 6 a 10 números, sin puntos.";
     if (!state.consentimiento) nextErrors.consent = "Necesitamos tu autorización para continuar.";
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) return fail(nextErrors);
+    setErrors({});
 
     startTransition(async () => {
       const result = await validarDocumento({
@@ -152,8 +180,7 @@ export default function RegistrationFlow() {
     const nextErrors: Record<string, string> = {};
     if (nombre.length < 3) nextErrors.nombre = "Escribe tu nombre completo.";
     if (!isEmail(correo)) nextErrors.correo = "Revisa tu correo.";
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) return fail(nextErrors);
     dispatch({ type: "patch", patch: { datosBasicos: { nombre, correo } } });
     afterIdentity();
   }
@@ -172,21 +199,38 @@ export default function RegistrationFlow() {
   const showBar = !["listo", "error"].includes(step);
 
   return (
-    <main className="mx-auto min-h-svh w-full max-w-md bg-bg">
-      {showBar && (
-        <StepBar step={position} total={total} onBack={state.history.length > 1 ? back : undefined} />
-      )}
-
+    <AppShell
+      header={showBar ? <StepBar step={position} total={total} onBack={state.history.length > 1 ? back : undefined} /> : undefined}
+    >
       {step === "identificacion" && (
         <StepView
           key={step}
+          direction={direction}
           title="Registra tu atención"
-          before={<CampusPicker value={state.sede} error={errors.sede} onChange={(sede) => {
+          before={
+            <CampusPicker
+              value={state.sede}
+              error={errors.sede}
+              onChange={(sede) => {
                 clearError("sede");
                 dispatch({ type: "patch", patch: { sede } });
-              }} />}
+              }}
+            />
+          }
+          footer={
+            <div className="flex flex-col gap-2">
+              <PrimaryButton form="identificacion" pending={pending} pendingLabel="Validando…">
+                Continuar
+              </PrimaryButton>
+              {errors.form && (
+                <p role="alert" className="text-center text-[13px] text-error">
+                  {errors.form}
+                </p>
+              )}
+            </div>
+          }
         >
-          <form noValidate onSubmit={handleIdentify} className="flex flex-col gap-6">
+          <form id="identificacion" noValidate onSubmit={handleIdentify} className="flex flex-col gap-6">
             <fieldset data-gsap-reveal className="flex flex-col gap-2.5">
               <legend className="mb-2.5 text-sm font-semibold">Soy</legend>
               <div className="grid grid-cols-2 gap-3">
@@ -204,7 +248,7 @@ export default function RegistrationFlow() {
                   />
                 ))}
               </div>
-              {errors.rol && <p className="text-xs text-error">{errors.rol}</p>}
+              {errors.rol && <p className="text-[13px] text-error">{errors.rol}</p>}
             </fieldset>
             <div data-gsap-reveal>
               <TextField
@@ -212,6 +256,7 @@ export default function RegistrationFlow() {
                 label="Número de documento"
                 inputMode="numeric"
                 autoComplete="off"
+                enterKeyHint="go"
                 maxLength={10}
                 placeholder="Ej. 1004506344"
                 value={state.documento}
@@ -232,47 +277,45 @@ export default function RegistrationFlow() {
                 }}
               />
             </div>
-            <div data-gsap-reveal className="flex flex-col gap-2">
-              <PrimaryButton pending={pending} pendingLabel="Validando…">
-                Continuar
-              </PrimaryButton>
-              {errors.form && (
-                <p role="alert" className="text-center text-xs text-error">
-                  {errors.form}
-                </p>
-              )}
-            </div>
           </form>
         </StepView>
       )}
 
       {step === "datos" && (
-        <StepView key={step} title="Completa tus datos">
-          <form noValidate onSubmit={handleBasicData} className="flex flex-col gap-6">
+        <StepView
+          key={step}
+          direction={direction}
+          title="Completa tus datos"
+          footer={<PrimaryButton form="datos">Continuar</PrimaryButton>}
+        >
+          <form id="datos" noValidate onSubmit={handleBasicData} className="flex flex-col gap-6">
             <div data-gsap-reveal>
               <TextField id="nombre" name="nombre" label="Nombre completo" autoComplete="name" error={errors.nombre} defaultValue={state.datosBasicos?.nombre} />
             </div>
             <div data-gsap-reveal>
-              <TextField id="correo" name="correo" type="email" label="Correo" autoComplete="email" placeholder="nombre@correo.com" error={errors.correo} defaultValue={state.datosBasicos?.correo} />
-            </div>
-            <div data-gsap-reveal>
-              <PrimaryButton>Continuar</PrimaryButton>
+              <TextField id="correo" name="correo" type="email" label="Correo" autoComplete="email" inputMode="email" placeholder="nombre@correo.com" error={errors.correo} defaultValue={state.datosBasicos?.correo} />
             </div>
           </form>
         </StepView>
       )}
 
       {step === "tipo" && state.rol && (
-        <StepView key={step} title="¿Qué vienes a registrar?">
+        <StepView key={step} direction={direction} title="¿Qué vienes a registrar?">
           <div role="group" aria-labelledby="step-title" className="flex flex-col gap-3">
             {formsFor(state.rol).map((option) => (
               <div key={option.id} data-gsap-reveal>
-                <OptionTile label={option.title} icon={option.icon} onSelect={() => chooseForm(option.id)} />
+                <OptionTile
+                  label={option.title}
+                  icon={option.icon}
+                  selected={state.formulario === option.id}
+                  onSelect={() => selectThen(() => chooseForm(option.id), () => startForm(option.id))}
+                />
               </div>
             ))}
             {(state.rol === "estudiante" || state.rol === "egresado") && (
-              <div data-gsap-reveal>
-                <OptionTile label="Uvinauta" icon="robot" href={UVINAUTA_URL} onSelect={() => {}} />
+              <div data-gsap-reveal className="mt-3 flex flex-col gap-3">
+                <p className="text-xs font-semibold tracking-[0.08em] text-texto uppercase">¿Solo tienes una duda?</p>
+                <OptionTile label="Pregúntale a Uvinauta" icon="robot" href={UVINAUTA_URL} onSelect={() => {}} />
               </div>
             )}
           </div>
@@ -282,73 +325,79 @@ export default function RegistrationFlow() {
       {form && questionIndex >= 0 && form.questions[questionIndex] && (
         <QuestionStep
           key={step}
+          direction={direction}
           question={form.questions[questionIndex]}
           value={state.respuestas[form.questions[questionIndex].id] ?? ""}
           isLast={questionIndex === form.questions.length - 1 && !form.withRating}
           pending={pending}
           onAnswer={(value) => dispatch({ type: "answer", id: form.questions[questionIndex].id, value })}
+          onChoose={(value) =>
+            selectThen(
+              () => dispatch({ type: "answer", id: form.questions[questionIndex].id, value }),
+              () => nextAfterQuestion(questionIndex),
+            )
+          }
           onNext={() => nextAfterQuestion(questionIndex)}
         />
       )}
 
       {step === "satisfaccion" && (
-        <StepView key={step} title="¿Cómo te atendimos?">
-          <div data-gsap-reveal>
+        <StepView key={step} direction={direction} title="¿Cómo te atendimos?">
+          <div data-gsap-reveal className="pt-2">
             <Faces labelledBy="step-title" value={state.calificacion} disabled={pending} onSelect={submit} />
           </div>
-          {pending && (
-            <p role="status" className="text-center text-sm text-texto">
-              Enviando…
-            </p>
-          )}
+          <p role="status" className={`text-center text-sm text-texto transition-opacity duration-300 ${pending ? "opacity-100" : "opacity-0"}`}>
+            Enviando…
+          </p>
         </StepView>
       )}
 
       {step === "listo" && (
-        <StepView key={step} title="¡Listo, gracias!" center before={<ResultIcon tone="ok" />}>
+        <StepView
+          key={step}
+          title="¡Listo, gracias!"
+          center
+          before={<ResultIcon tone="ok" />}
+          footer={
+            <PrimaryButton type="button" variant="secondary" icon={false} onClick={() => dispatch({ type: "reset" })}>
+              Hacer otro registro
+            </PrimaryButton>
+          }
+        >
           <p data-gsap-reveal className="text-texto">
             Tu atención quedó registrada.
           </p>
           {state.idRegistro && (
-            <p data-gsap-reveal className="text-xs text-texto">
-              Código {state.idRegistro}
+            <p data-gsap-reveal className="rounded-full border border-white/[0.06] bg-panel/60 px-3 py-1 font-mono text-xs text-texto">
+              {state.idRegistro}
             </p>
           )}
-          <div data-gsap-reveal className="mt-8 w-full">
-            <PrimaryButton type="button" variant="secondary" icon={false} onClick={() => dispatch({ type: "reset" })}>
-              Hacer otro registro
-            </PrimaryButton>
-          </div>
         </StepView>
       )}
 
       {step === "error" && (
-        <StepView key={step} title="No se pudo enviar" center before={<ResultIcon tone="error" />}>
+        <StepView
+          key={step}
+          title="No se pudo enviar"
+          center
+          before={<ResultIcon tone="error" />}
+          footer={
+            <div className="flex flex-col gap-3">
+              <PrimaryButton type="button" icon={false} pending={pending} onClick={() => submit(state.calificacion)}>
+                Reintentar
+              </PrimaryButton>
+              <PrimaryButton type="button" variant="secondary" icon={false} onClick={back}>
+                Revisar respuestas
+              </PrimaryButton>
+            </div>
+          }
+        >
           <p data-gsap-reveal className="text-texto">
             Tus respuestas siguen aquí.
           </p>
-          <div data-gsap-reveal className="mt-8 flex w-full flex-col gap-3">
-            <PrimaryButton type="button" icon={false} pending={pending} onClick={() => submit(state.calificacion)}>
-              Reintentar
-            </PrimaryButton>
-            <PrimaryButton type="button" variant="secondary" icon={false} onClick={back}>
-              Revisar respuestas
-            </PrimaryButton>
-          </div>
         </StepView>
       )}
-    </main>
-  );
-}
-
-function ResultIcon({ tone }: { tone: "ok" | "error" }) {
-  const ok = tone === "ok";
-  return (
-    <span
-      className={`mx-auto grid size-22 place-items-center rounded-full border-4 ${ok ? "border-menta text-menta" : "border-error text-error"}`}
-    >
-      <Icon name={ok ? "si" : "no"} className="size-11" />
-    </span>
+    </AppShell>
   );
 }
 
@@ -357,17 +406,19 @@ type QuestionStepProps = {
   value: string;
   isLast: boolean;
   pending: boolean;
+  direction: 1 | -1;
   onAnswer: (value: string) => void;
+  onChoose: (value: string) => void;
   onNext: () => void;
 };
 
 /** Una pregunta por pantalla: opciones = tocar y avanzar; texto = escribir y continuar. */
-function QuestionStep({ question, value, isLast, pending, onAnswer, onNext }: QuestionStepProps) {
+function QuestionStep({ question, value, isLast, pending, direction, onAnswer, onChoose, onNext }: QuestionStepProps) {
   const [error, setError] = useState("");
 
   if (question.options) {
     return (
-      <StepView title={question.label}>
+      <StepView title={question.label} direction={direction}>
         <div role="group" aria-labelledby="step-title" className="flex flex-col gap-3">
           {question.options.map((option) => (
             <div key={option.value} data-gsap-reveal>
@@ -375,10 +426,7 @@ function QuestionStep({ question, value, isLast, pending, onAnswer, onNext }: Qu
                 label={option.label}
                 icon={option.value === "si" ? "si" : option.value === "no" ? "no" : undefined}
                 selected={value === option.value}
-                onSelect={() => {
-                  onAnswer(option.value);
-                  onNext();
-                }}
+                onSelect={() => onChoose(option.value)}
               />
             </div>
           ))}
@@ -391,42 +439,58 @@ function QuestionStep({ question, value, isLast, pending, onAnswer, onNext }: Qu
     event.preventDefault();
     if (question.required && !value.trim()) {
       setError("Este dato es necesario.");
+      shakeInvalid();
       return;
     }
     onNext();
   }
 
   const label = isLast ? "Enviar" : !question.required && !value.trim() ? "Omitir" : "Continuar";
+  const formId = `pregunta-${question.id}`;
 
   return (
-    <StepView title={question.label}>
-      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
+    <StepView
+      title={question.label}
+      direction={direction}
+      footer={
+        <PrimaryButton form={formId} pending={pending}>
+          {label}
+        </PrimaryButton>
+      }
+    >
+      <form id={formId} noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div data-gsap-reveal>
           {question.type === "textarea" ? (
             <TextArea
               id={question.id}
-              label={question.required ? "Tu respuesta" : "Tu respuesta (opcional)"}
-              placeholder={question.placeholder}
+              label={question.label}
+              hideLabel
+              placeholder={question.required ? question.placeholder : `${question.placeholder ?? "Escribe aquí"} (opcional)`}
               maxLength={1000}
               value={value}
               error={error}
-              onChange={(event) => onAnswer(event.target.value)}
+              onChange={(event) => {
+                setError("");
+                onAnswer(event.target.value);
+              }}
             />
           ) : (
             <TextField
               id={question.id}
               type={question.type === "date" ? "date" : "text"}
-              label={question.required ? "Tu respuesta" : "Tu respuesta (opcional)"}
-              placeholder={question.placeholder}
+              label={question.label}
+              hideLabel
+              placeholder={question.required ? question.placeholder : `${question.placeholder ?? "Escribe aquí"} (opcional)`}
               maxLength={200}
+              enterKeyHint={isLast ? "send" : "next"}
               value={value}
               error={error}
-              onChange={(event) => onAnswer(event.target.value)}
+              onChange={(event) => {
+                setError("");
+                onAnswer(event.target.value);
+              }}
             />
           )}
-        </div>
-        <div data-gsap-reveal>
-          <PrimaryButton pending={pending}>{label}</PrimaryButton>
         </div>
       </form>
     </StepView>
